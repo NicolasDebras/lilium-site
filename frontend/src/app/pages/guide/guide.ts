@@ -126,6 +126,9 @@ const SECTIONS: Section[] = [
                     <button type="button" class="copy" (click)="copyLink(a.id)" [attr.aria-label]="t().guide.copyOf(a.title[lang()])"><app-icon name="link" [size]="14" /></button>
                   </div>
                   @for (p of a.paragraphs[lang()]; track $index) { <p><app-hl [text]="p" [q]="query()" /></p> }
+                  @if (a.link; as l) {
+                    <a class="btn btn-sm ext" [href]="l.href" target="_blank" rel="noopener noreferrer">{{ l.label[lang()] }} ↗</a>
+                  }
                 </article>
               }
             </div>
@@ -192,6 +195,7 @@ const SECTIONS: Section[] = [
     .toc nav a.active { border-left-color: var(--lilac-strong); font-weight: 600; }
     .count { margin-left: auto; font-size: .72rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
     .small { font-size: .82rem; }
+    .ext { justify-self: start; }
 
     .intro { margin-bottom: 28px; background: radial-gradient(ellipse at 0% 0%, rgba(167, 123, 243, .22), transparent 65%), var(--surface); }
     .intro h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); }

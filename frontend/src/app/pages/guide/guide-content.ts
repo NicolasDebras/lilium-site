@@ -194,7 +194,16 @@ export const COMMANDS: Command[] = [
     fr: 'Liste de toutes les commandes.', en: 'List of every command.' } },
 ];
 
-export interface Article { id: string; title: L10n; paragraphs: Record<Lang, string[]> }
+export interface Article {
+  id: string;
+  title: L10n;
+  paragraphs: Record<Lang, string[]>;
+  /** Lien externe affiché sous les paragraphes (nouvel onglet). */
+  link?: { href: string; label: L10n };
+}
+
+/** DPS meter Lilium (repo public, téléchargement dans les Releases). */
+export const DPS_METER_URL = 'https://github.com/NicolasDebras/LiliumAlbionDps/releases/latest';
 
 export const SITE: Article[] = [
   { id: 'niveaux', title: { fr: 'Niveaux d’accès', en: 'Access levels' }, paragraphs: {
@@ -265,6 +274,18 @@ export const SITE: Article[] = [
     fr: ['Solde, rang, courbe, gains par période et historique complet filtrable, exportable en CSV.'],
     en: ['Balance, rank, chart, earnings per period and full history, filterable and exportable as CSV.'],
   } },
+  { id: 'dps-meter', title: { fr: 'DPS meter Lilium', en: 'Lilium DPS meter' }, paragraphs: {
+    fr: [
+      'Notre DPS meter pour Albion (Windows) : dégâts, DPS, soins et HPS par joueur et par sort, historique des combats, fame, session PvP et petite fenêtre par-dessus le jeu qui copie un résumé à coller sur Discord.',
+      'Il écoute passivement le trafic réseau du jeu (comme les outils de stats tolérés par Sandbox Interactive) : il ne lit pas la mémoire du jeu et ne modifie rien.',
+      'Installation : installer Npcap (mode « WinPcap API-compatible »), télécharger LiliumDpsMeter-win-x64.zip dans les Releases puis lancer LiliumDpsMeter.exe.',
+    ],
+    en: [
+      'Our DPS meter for Albion (Windows): damage, DPS, healing and HPS per player and per spell, fight history, fame, PvP session and a small overlay window that copies a summary to paste in Discord.',
+      'It passively listens to the game’s network traffic (like the stats tools tolerated by Sandbox Interactive): it doesn’t read the game’s memory and changes nothing.',
+      'Setup: install Npcap (“WinPcap API-compatible Mode”), download LiliumDpsMeter-win-x64.zip from the Releases, then run LiliumDpsMeter.exe.',
+    ],
+  }, link: { href: DPS_METER_URL, label: { fr: 'Télécharger le DPS meter', en: 'Download the DPS meter' } } },
   { id: 'page-admin', title: { fr: 'Page Admin', en: 'Admin page' }, paragraphs: {
     fr: ['Tableau de bord BAL (dont le camembert des BAL dues), BAL par joueur et export CSV de la guilde, erreurs du bot.'],
     en: ['Balance dashboard (including the owed-balance pie chart), balance per player and guild CSV export, bot errors.'],
@@ -320,7 +341,7 @@ export const TUTORIAL_AUDIENCE: Audience = 'admin';
 /** Public des articles du site et de la FAQ (par id). */
 export const ARTICLE_AUDIENCE: Record<string, Audience> = {
   niveaux: 'joueur', 'multi-serveur': 'joueur', builds: 'staff', compos: 'staff', modeles: 'staff',
-  bal: 'joueur', 'page-admin': 'admin',
+  bal: 'joueur', 'dps-meter': 'joueur', 'page-admin': 'admin',
   'faq-serveur': 'joueur', 'faq-modifier': 'staff', 'faq-mp': 'joueur', 'faq-role': 'admin', 'faq-refuse': 'admin',
 };
 

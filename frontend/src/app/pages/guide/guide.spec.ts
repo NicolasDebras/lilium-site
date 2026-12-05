@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { fakeAuth } from '../../../testing/fake-auth';
-import { COMMANDS, TUTORIAL, commandAudience } from './guide-content';
+import { COMMANDS, DPS_METER_URL, TUTORIAL, commandAudience } from './guide-content';
 import { GuidePage, anchorOf, fold, matches } from './guide';
 import { highlight } from './highlight';
 
@@ -89,6 +89,15 @@ describe('GuidePage', () => {
     chip('Admin');
     expect(el.querySelector('#tuto')).not.toBeNull();
     expect(el.querySelector(`#${anchorOf('webadmin add')}`)).not.toBeNull();
+  });
+
+  it('lien vers le DPS meter, trouvable par la recherche, ouvert dans un nouvel onglet', async () => {
+    const { el, search } = await render();
+    search('dps meter');
+    const link = el.querySelector<HTMLAnchorElement>('#dps-meter a.ext');
+    expect(link?.getAttribute('href')).toBe(DPS_METER_URL);
+    expect(link?.target).toBe('_blank');
+    expect(link?.rel).toContain('noopener');
   });
 
   it('rien ne correspond : message et bouton « Tout afficher »', async () => {
