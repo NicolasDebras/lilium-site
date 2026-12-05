@@ -278,12 +278,12 @@ export const SITE: Article[] = [
     fr: [
       'Notre DPS meter pour Albion (Windows) : dégâts, DPS, soins et HPS par joueur et par sort, historique des combats, fame, session PvP et petite fenêtre par-dessus le jeu qui copie un résumé à coller sur Discord.',
       'Il écoute passivement le trafic réseau du jeu (comme les outils de stats tolérés par Sandbox Interactive) : il ne lit pas la mémoire du jeu et ne modifie rien.',
-      'Installation : installer Npcap (mode « WinPcap API-compatible »), télécharger LiliumDpsMeter-win-x64.zip dans les Releases puis lancer LiliumDpsMeter.exe.',
+      'Installation : installer d’abord Npcap (npcap.com) en cochant « WinPcap API-compatible Mode », puis télécharger le DPS meter et double-cliquer dessus.',
     ],
     en: [
       'Our DPS meter for Albion (Windows): damage, DPS, healing and HPS per player and per spell, fight history, fame, PvP session and a small overlay window that copies a summary to paste in Discord.',
       'It passively listens to the game’s network traffic (like the stats tools tolerated by Sandbox Interactive): it doesn’t read the game’s memory and changes nothing.',
-      'Setup: install Npcap (“WinPcap API-compatible Mode”), download LiliumDpsMeter-win-x64.zip from the Releases, then run LiliumDpsMeter.exe.',
+      'Setup: first install Npcap (npcap.com) with “WinPcap API-compatible Mode” ticked, then download the DPS meter and double-click it.',
     ],
   }, link: { href: DPS_METER_URL, label: { fr: 'Télécharger le DPS meter', en: 'Download the DPS meter' } } },
   { id: 'page-admin', title: { fr: 'Page Admin', en: 'Admin page' }, paragraphs: {
