@@ -61,6 +61,8 @@ MESSAGES: dict[str, dict[str, str]] = {
     "payout_not_found": {"fr": "Payout introuvable (seuls ceux de cette semaine et de la précédente se corrigent).",
                          "en": "Payout not found (only this week's and last week's can be corrected)."},
     "payout_no_change": {"fr": "Aucun montant ne change.", "en": "No amount changes."},
+    "payout_changed": {"fr": "Ce payout vient d'être corrigé par ailleurs : recharge la page puis recommence.",
+                       "en": "This payout was just corrected elsewhere: reload the page and try again."},
     "payout_not_member": {"fr": "Le joueur {uid} n'est pas sur le serveur.",
                           "en": "Player {uid} isn't on the server."},
     "max_swaps": {"fr": "{max} swaps maximum.", "en": "{max} swaps maximum."},

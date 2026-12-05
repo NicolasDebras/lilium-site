@@ -88,7 +88,11 @@ class FakeDB:
         return [{**r, "adjustments": [a["entries"] for a in adj if a["guild_id"] == guild_id and a["ref_id"] == r["id"]]}
                 for r in sorted(rows, key=lambda r: r["ts"], reverse=True)]
 
-    async def apply_payout_adjustment(self, guild_id, ref_id, template, by_user, changes, by_id=None):
+    async def apply_payout_adjustment(self, guild_id, ref_id, template, by_user, changes, by_id=None, seen=0):
+        from app.payouts import PayoutChanged
+        done = [a for a in getattr(self, "adjust_rows", []) if a["guild_id"] == guild_id and a["ref_id"] == ref_id]
+        if len(done) != seen:
+            raise PayoutChanged
         applied = []
         for uid, name, delta in changes:
             before = self.bal.get((guild_id, int(uid)), 0)

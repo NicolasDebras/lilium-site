@@ -123,6 +123,25 @@ def test_adjust_payout_global_total(login, payouts):
                                                                              str(STAFF_ID): 4_000_000}
 
 
+def test_adjust_payout_conflict_when_corrected_meanwhile(login, payouts):
+    """Deux envois simultanés (double clic, deux admins) : le second ne réapplique pas le même écart."""
+    real_get = payouts.get_payouts
+
+    async def stale_get(*args, **kwargs):   # lecture faite avant que l'autre correction soit écrite
+        rows = await real_get(*args, **kwargs)
+        return [{**r, "adjustments": []} for r in rows]
+
+    c = login(ADMIN_ID)
+    url = f"/api/guilds/{GUILD}/admin/payouts/50/adjust"
+    body = {"changes": [{"uid": str(MEMBER_ID), "amount": 1_500_000}]}
+    assert c.post(url, json=body).status_code == 200
+    bal = dict(payouts.bal)
+    payouts.get_payouts = stale_get
+    r = c.post(url, json=body)
+    assert r.status_code == 409 and "recharge" in r.json()["detail"]
+    assert payouts.bal == bal and len(payouts.adjust_rows) == 1
+
+
 def test_adjust_payout_refusals(login, payouts):
     c = login(ADMIN_ID)
     url = f"/api/guilds/{GUILD}/admin/payouts"

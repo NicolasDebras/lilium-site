@@ -18,6 +18,11 @@ MAX_AMOUNT = 100_000_000_000   # 100 milliards : garde-fou contre une faute de f
 GLOBAL_MODES = ("total", "per_player")
 
 
+class PayoutChanged(Exception):
+    """Le payout a été corrigé entre la lecture et l'écriture (autre admin, double envoi) :
+    les écarts calculés sont périmés, rien n'est appliqué."""
+
+
 def fmt_silver(n: int) -> str:
     """Comme le bot : espaces comme séparateur de milliers."""
     return f"{n:,}".replace(",", " ")

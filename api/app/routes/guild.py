@@ -15,7 +15,7 @@ from app.activity_stats import compute_activity_stats
 from app.constants import ROLES
 from app.i18n import tr
 from app.payouts import (
-    GLOBAL_MODES, MAX_AMOUNT, WEEKS_BACK, adjustment_deltas, dm_text, effective_amounts, payout_view, plan_adjustment,
+    GLOBAL_MODES, MAX_AMOUNT, WEEKS_BACK, PayoutChanged, adjustment_deltas, dm_text, effective_amounts, payout_view, plan_adjustment,
     week_bounds,
 )
 from app.permissions import require_admin, require_member
@@ -246,10 +246,13 @@ async def admin_adjust_payout(guild_id: int, log_id: int, body: PayoutAdjustIn, 
                 raise HTTPException(422, tr("payout_not_member", uid=uid))
             names[uid] = _member_name(member, uid)
 
-    applied = await db.apply_payout_adjustment(
-        guild_id, log_id, row["template"], user["username"], [(uid, names[uid], d) for uid, d in deltas.items()],
-        by_id=int(user["id"]),
-    )
+    try:
+        applied = await db.apply_payout_adjustment(
+            guild_id, log_id, row["template"], user["username"], [(uid, names[uid], d) for uid, d in deltas.items()],
+            by_id=int(user["id"]), seen=len(row["adjustments"]),
+        )
+    except PayoutChanged as e:
+        raise HTTPException(409, tr("payout_changed")) from e
     sent, failed = 0, []
     for e in applied:            # en série : le token est partagé avec le bot (rate limit)
         if not e["delta"]:

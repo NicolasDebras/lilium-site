@@ -8,6 +8,8 @@ import json
 
 import asyncpg
 
+from app.payouts import PayoutChanged
+
 
 def _jloads(value):
     return json.loads(value) if isinstance(value, str) else value
@@ -104,13 +106,24 @@ class Database:
                 for r in rows]
 
     async def apply_payout_adjustment(self, guild_id: int, ref_id: int, template: str, by_user: str,
-                                      changes: list[tuple[str, str, int]], by_id: int | None = None) -> list[dict]:
+                                      changes: list[tuple[str, str, int]], by_id: int | None = None,
+                                      seen: int = 0) -> list[dict]:
         """Applique [(uid, nom, delta)] aux soldes (jamais sous 0) et écrit la ligne `ajustbal` liée au
         payout, le tout dans une transaction. Renvoie les entrées réellement appliquées
-        [{uid, name, delta, total, before}] (`before` = solde avant, pour le MP)."""
+        [{uid, name, delta, total, before}] (`before` = solde avant, pour le MP).
+        `seen` = nombre de corrections déjà connues quand les écarts ont été calculés : la ligne du
+        payout est verrouillée et, si une autre correction est passée entre-temps, PayoutChanged
+        (sinon deux envois simultanés appliqueraient deux fois le même écart)."""
         applied: list[dict] = []
         async with self._pool.acquire() as conn:
             async with conn.transaction():
+                await conn.execute("SELECT 1 FROM bal_log WHERE id = $1 AND guild_id = $2 FOR UPDATE", ref_id, guild_id)
+                done = await conn.fetchval(
+                    "SELECT COUNT(*) FROM bal_log WHERE guild_id = $1 AND action = 'ajustbal' AND ref_id = $2",
+                    guild_id, ref_id,
+                )
+                if done != seen:
+                    raise PayoutChanged
                 for uid, name, delta in changes:
                     before = await conn.fetchval(
                         "SELECT amount FROM bal WHERE user_id = $1 AND guild_id = $2 FOR UPDATE", uid, guild_id
